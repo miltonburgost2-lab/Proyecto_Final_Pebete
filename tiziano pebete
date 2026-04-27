@@ -1,0 +1,74 @@
+echo "# Proyecto_Final_Pebete" >> README.md 
+git init 
+git add README.md 
+git commit -m "first commit" 
+git branch -M main 
+git remote add origin https://github.com/miltonburgost2-lab/Proyecto_Final_Pebete.git
+ git push -u origin main
+<!DOCTYPE html><html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>App de Estudio</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    h2 { margin-top: 30px; }
+    input, button { margin: 5px; padding: 5px; }
+    table { border-collapse: collapse; margin-top: 10px; }
+    td, th { border: 1px solid black; padding: 8px; }
+    .task-done { text-decoration: line-through; color: gray; }
+  </style>
+</head>
+<body><h1>📚 App de Estudiantes</h1><!-- HORARIO --><h2>Horario</h2>
+<table>
+  <tr>
+    <th>Día</th>
+    <th>Materia</th>
+  </tr>
+  <tr><td>Lunes</td><td>Matemática</td></tr>
+  <tr><td>Martes</td><td>Lengua</td></tr>
+  <tr><td>Miércoles</td><td>Historia</td></tr>
+  <tr><td>Jueves</td><td>Ciencias</td></tr>
+  <tr><td>Viernes</td><td>Inglés</td></tr>
+</table><!-- TAREAS --><h2>Tareas</h2>
+<input type="text" id="taskInput" placeholder="Escribir tarea">
+<button onclick="addTask()">Agregar</button>
+<ul id="taskList"></ul><!-- CALCULADORA --><h2>Calculadora</h2>
+<input type="number" id="num1">
+<input type="number" id="num2">
+<br>
+<button onclick="calculate('+')">+</button>
+<button onclick="calculate('-')">-</button>
+<button onclick="calculate('*')">*</button>
+<button onclick="calculate('/')">/</button>
+<p>Resultado: <span id="result"></span></p><script>
+  function addTask() {
+    const input = document.getElementById("taskInput");
+    const taskText = input.value;
+
+    if (taskText === "") return;
+
+    const li = document.createElement("li");
+    li.textContent = taskText;
+
+    li.onclick = function () {
+      li.classList.toggle("task-done");
+    };
+
+    document.getElementById("taskList").appendChild(li);
+    input.value = "";
+  }
+
+  function calculate(op) {
+    const n1 = parseFloat(document.getElementById("num1").value);
+    const n2 = parseFloat(document.getElementById("num2").value);
+    let res;
+
+    if (op === '+') res = n1 + n2;
+    if (op === '-') res = n1 - n2;
+    if (op === '*') res = n1 * n2;
+    if (op === '/') res = n2 !== 0 ? n1 / n2 : 'Error';
+
+    document.getElementById("result").textContent = res;
+  }
+</script></body>
+</html>
