@@ -72,3 +72,118 @@ git remote add origin https://github.com/miltonburgost2-lab/Proyecto_Final_Pebet
   }
 </script></body>
 </html>
+import time
+import schedule
+import datetime
+from plyer import notification
+import json
+import os
+
+ARCHIVO = "tareas.json"
+
+def cargar_tareas():
+    if os.path.exists(ARCHIVO):
+        with open(ARCHIVO, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return []
+
+def guardar_tareas(tareas):
+    with open(ARCHIVO, "w", encoding="utf-8") as f:
+        json.dump(tareas, f, ensure_ascii=False, indent=2)
+
+def agregar_tarea():
+    titulo = input("Título de la tarea: ")
+    fecha = input("Fecha de entrega (YYYY-MM-DD): ")
+    hora = input("Hora de entrega (HH:MM): ")
+    
+    tarea = {
+        "titulo": titulo,
+        "fecha": fecha,
+        "hora": hora,
+        "completada": False
+    }
+    tareas = cargar_tareas()
+    tareas.append(tarea)
+    guardar_tareas(tareas)
+    print("✅ Tarea agregada correctamente!")
+
+def mostrar_tareas():
+    tareas = cargar_tareas()
+    if not tareas:
+        print("No hay tareas pendientes.")
+        return
+    for i, t in enumerate(tareas):
+        estado = "✅" if t["completada"] else "⏰"
+        print(f"{i+1}. {estado} {t['titulo']} → {t['fecha']} {t['hora']}")
+
+def recordatorios():
+    ahora = datetime.datetime.now()
+    tareas = cargar_tareas()
+    
+    for tarea in tareas:
+        if tarea["completada"]:
+            continue
+        try:
+            fecha_hora = datetime.datetime.strptime(
+                f"{tarea['fecha']} {tarea['hora']}", "%Y-%m-%d %H:%M"
+            )
+            minutos_restantes = (fecha_hora - ahora).total_seconds() / 60
+            
+            if 0 < minutos_restantes <= 60:   # Recordatorio 1 hora antes
+                notification.notify(
+                    title="⏰ Recordatorio de Entrega",
+                    message=f"{tarea['titulo']}\nEntrega en {int(minutos_restantes)} minutos",
+                    timeout=10
+                )
+            elif 0 < minutos_restantes <= 1440:  # Recordatorio 1 día antes
+                if minutos_restantes % 720 == 0:  # Cada 12 horas
+                    notification.notify(
+                        title="📅 Recordatorio",
+                        message=f"Mañana entregas: {tarea['titulo']}",
+                        timeout=8
+                    )
+        except:
+            pass
+
+def marcar_completada():
+    mostrar_tareas()
+    try:
+        num = int(input("\nNúmero de tarea a marcar como completada: ")) - 1
+        tareas = cargar_tareas()
+        tareas[num]["completada"] = True
+        guardar_tareas(tareas)
+        print("✅ Tarea marcada como completada")
+    except:
+        print("Número inválido")
+
+# === Programación de recordatorios ===
+schedule.every(1).minutes.do(recordatorios)
+
+print("🚀 Aplicación de Recordatorios iniciada...")
+print("Comandos disponibles:")
+print("   1 → Agregar tarea")
+print("   2 → Ver tareas")
+print("   3 → Marcar completada")
+print("   0 → Salir\n")
+
+while True:
+    try:
+        opcion = input("Elige una opción: ").strip()
+        
+        if opcion == "1":
+            agregar_tarea()
+        elif opcion == "2":
+            mostrar_tareas()
+        elif opcion == "3":
+            marcar_completada()
+        elif opcion == "0":
+            print("👋 ¡Hasta luego!")
+            break
+        else:
+            # Ejecutar chequeo de recordatorios
+            schedule.run_pending()
+            time.sleep(1)
+            
+    except KeyboardInterrupt:
+        print("\n👋 Programa cerrado.")
+        break
